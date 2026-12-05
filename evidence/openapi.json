@@ -1,0 +1,836 @@
+# 接口契约（由 create_app().openapi() 导出）
+
+{
+  "paths": [
+    "/api/admin/podcast/audio-assets/error-codes",
+    "/api/admin/podcast/audio-assets/upload-url",
+    "/api/admin/podcast/audio-assets/{asset_id}",
+    "/api/admin/podcast/audio-assets/{asset_id}/complete",
+    "/healthz"
+  ],
+  "spec": {
+    "openapi": "3.1.0",
+    "info": {
+      "title": "会员空间平台 · 播客音频资产",
+      "version": "0.1.0"
+    },
+    "paths": {
+      "/api/admin/podcast/audio-assets/error-codes": {
+        "get": {
+          "tags": [
+            "podcast-audio"
+          ],
+          "summary": "List Error Codes",
+          "description": "错误码清单（与 README 表格同源）。",
+          "operationId": "list_error_codes_api_admin_podcast_audio_assets_error_codes_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/ErrorCodeList"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/admin/podcast/audio-assets/upload-url": {
+        "post": {
+          "tags": [
+            "podcast-audio"
+          ],
+          "summary": "Create Upload Url",
+          "operationId": "create_upload_url_api_admin_podcast_audio_assets_upload_url_post",
+          "parameters": [
+            {
+              "name": "X-Org-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Org-Id"
+              }
+            },
+            {
+              "name": "X-Site-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Site-Id"
+              }
+            },
+            {
+              "name": "X-Actor",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Actor"
+              }
+            }
+          ],
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadUrlRequest"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/UploadUrlResponse"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/admin/podcast/audio-assets/{asset_id}/complete": {
+        "post": {
+          "tags": [
+            "podcast-audio"
+          ],
+          "summary": "Complete Upload",
+          "operationId": "complete_upload_api_admin_podcast_audio_assets__asset_id__complete_post",
+          "parameters": [
+            {
+              "name": "asset_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Asset Id"
+              }
+            },
+            {
+              "name": "X-Org-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Org-Id"
+              }
+            },
+            {
+              "name": "X-Site-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Site-Id"
+              }
+            },
+            {
+              "name": "X-Actor",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Actor"
+              }
+            }
+          ],
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CompleteUploadRequest"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Payload"
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/CompleteUploadResponse"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/api/admin/podcast/audio-assets/{asset_id}": {
+        "get": {
+          "tags": [
+            "podcast-audio"
+          ],
+          "summary": "Get Asset",
+          "operationId": "get_asset_api_admin_podcast_audio_assets__asset_id__get",
+          "parameters": [
+            {
+              "name": "asset_id",
+              "in": "path",
+              "required": true,
+              "schema": {
+                "type": "string",
+                "format": "uuid",
+                "title": "Asset Id"
+              }
+            },
+            {
+              "name": "X-Org-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Org-Id"
+              }
+            },
+            {
+              "name": "X-Site-Id",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Site-Id"
+              }
+            },
+            {
+              "name": "X-Actor",
+              "in": "header",
+              "required": false,
+              "schema": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "X-Actor"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/AssetResponse"
+                  }
+                }
+              }
+            },
+            "422": {
+              "description": "Validation Error",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "$ref": "#/components/schemas/HTTPValidationError"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/healthz": {
+        "get": {
+          "summary": "Healthz",
+          "operationId": "healthz_healthz_get",
+          "responses": {
+            "200": {
+              "description": "Successful Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "additionalProperties": {
+                      "type": "string"
+                    },
+                    "type": "object",
+                    "title": "Response Healthz Healthz Get"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "components": {
+      "schemas": {
+        "AssetResponse": {
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            },
+            "org_id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            },
+            "site_id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Site Id"
+            },
+            "storage_key": {
+              "type": "string",
+              "title": "Storage Key"
+            },
+            "original_filename": {
+              "type": "string",
+              "title": "Original Filename"
+            },
+            "mime_type": {
+              "type": "string",
+              "title": "Mime Type"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "title": "Size Bytes"
+            },
+            "duration_sec": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Duration Sec"
+            },
+            "bitrate_kbps": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bitrate Kbps"
+            },
+            "sample_rate": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sample Rate"
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sha256"
+            },
+            "status": {
+              "type": "string",
+              "title": "Status"
+            },
+            "failure_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Failure Reason"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Updated At"
+            },
+            "created_by": {
+              "type": "string",
+              "title": "Created By"
+            },
+            "deduplicated": {
+              "type": "boolean",
+              "title": "Deduplicated",
+              "default": false
+            }
+          },
+          "type": "object",
+          "required": [
+            "id",
+            "org_id",
+            "site_id",
+            "storage_key",
+            "original_filename",
+            "mime_type",
+            "size_bytes",
+            "duration_sec",
+            "bitrate_kbps",
+            "sample_rate",
+            "sha256",
+            "status",
+            "failure_reason",
+            "created_at",
+            "updated_at",
+            "created_by"
+          ],
+          "title": "AssetResponse"
+        },
+        "CompleteUploadRequest": {
+          "properties": {
+            "checksum_sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Checksum Sha256"
+            }
+          },
+          "additionalProperties": false,
+          "type": "object",
+          "title": "CompleteUploadRequest"
+        },
+        "CompleteUploadResponse": {
+          "properties": {
+            "id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Id"
+            },
+            "org_id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Org Id"
+            },
+            "site_id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Site Id"
+            },
+            "storage_key": {
+              "type": "string",
+              "title": "Storage Key"
+            },
+            "original_filename": {
+              "type": "string",
+              "title": "Original Filename"
+            },
+            "mime_type": {
+              "type": "string",
+              "title": "Mime Type"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "title": "Size Bytes"
+            },
+            "duration_sec": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Duration Sec"
+            },
+            "bitrate_kbps": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Bitrate Kbps"
+            },
+            "sample_rate": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sample Rate"
+            },
+            "sha256": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sha256"
+            },
+            "status": {
+              "type": "string",
+              "title": "Status"
+            },
+            "failure_reason": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Failure Reason"
+            },
+            "created_at": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Created At"
+            },
+            "updated_at": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Updated At"
+            },
+            "created_by": {
+              "type": "string",
+              "title": "Created By"
+            },
+            "deduplicated": {
+              "type": "boolean",
+              "title": "Deduplicated",
+              "default": false
+            }
+          },
+          "type": "object",
+          "required": [
+            "id",
+            "org_id",
+            "site_id",
+            "storage_key",
+            "original_filename",
+            "mime_type",
+            "size_bytes",
+            "duration_sec",
+            "bitrate_kbps",
+            "sample_rate",
+            "sha256",
+            "status",
+            "failure_reason",
+            "created_at",
+            "updated_at",
+            "created_by"
+          ],
+          "title": "CompleteUploadResponse",
+          "description": "complete 的返回：可能是 ready（去重命中），也可能是 processing（已入队探测）。"
+        },
+        "ErrorCodeEntry": {
+          "properties": {
+            "code": {
+              "type": "string",
+              "title": "Code"
+            },
+            "status_code": {
+              "type": "integer",
+              "title": "Status Code"
+            },
+            "message": {
+              "type": "string",
+              "title": "Message"
+            },
+            "trigger": {
+              "type": "string",
+              "title": "Trigger"
+            }
+          },
+          "type": "object",
+          "required": [
+            "code",
+            "status_code",
+            "message",
+            "trigger"
+          ],
+          "title": "ErrorCodeEntry"
+        },
+        "ErrorCodeList": {
+          "properties": {
+            "items": {
+              "items": {
+                "$ref": "#/components/schemas/ErrorCodeEntry"
+              },
+              "type": "array",
+              "title": "Items"
+            }
+          },
+          "type": "object",
+          "required": [
+            "items"
+          ],
+          "title": "ErrorCodeList"
+        },
+        "HTTPValidationError": {
+          "properties": {
+            "detail": {
+              "items": {
+                "$ref": "#/components/schemas/ValidationError"
+              },
+              "type": "array",
+              "title": "Detail"
+            }
+          },
+          "type": "object",
+          "title": "HTTPValidationError"
+        },
+        "UploadUrlRequest": {
+          "properties": {
+            "original_filename": {
+              "type": "string",
+              "maxLength": 255,
+              "minLength": 1,
+              "title": "Original Filename"
+            },
+            "mime_type": {
+              "type": "string",
+              "maxLength": 64,
+              "minLength": 1,
+              "title": "Mime Type"
+            },
+            "size_bytes": {
+              "type": "integer",
+              "exclusiveMinimum": 0.0,
+              "title": "Size Bytes"
+            },
+            "checksum_sha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Checksum Sha256"
+            }
+          },
+          "additionalProperties": false,
+          "type": "object",
+          "required": [
+            "original_filename",
+            "mime_type",
+            "size_bytes"
+          ],
+          "title": "UploadUrlRequest",
+          "description": "申请预签名上传地址。"
+        },
+        "UploadUrlResponse": {
+          "properties": {
+            "asset_id": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Asset Id"
+            },
+            "storage_key": {
+              "type": "string",
+              "title": "Storage Key"
+            },
+            "upload_url": {
+              "type": "string",
+              "title": "Upload Url"
+            },
+            "method": {
+              "type": "string",
+              "title": "Method"
+            },
+            "headers": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object",
+              "title": "Headers"
+            },
+            "expires_in": {
+              "type": "integer",
+              "title": "Expires In"
+            },
+            "expires_at": {
+              "type": "string",
+              "format": "date-time",
+              "title": "Expires At"
+            },
+            "max_size_bytes": {
+              "type": "integer",
+              "title": "Max Size Bytes"
+            }
+          },
+          "type": "object",
+          "required": [
+            "asset_id",
+            "storage_key",
+            "upload_url",
+            "method",
+            "headers",
+            "expires_in",
+            "expires_at",
+            "max_size_bytes"
+          ],
+          "title": "UploadUrlResponse"
+        },
+        "ValidationError": {
+          "properties": {
+            "loc": {
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ]
+              },
+              "type": "array",
+              "title": "Location"
+            },
+            "msg": {
+              "type": "string",
+              "title": "Message"
+            },
+            "type": {
+              "type": "string",
+              "title": "Error Type"
+            },
+            "input": {
+              "title": "Input"
+            },
+            "ctx": {
+              "type": "object",
+              "title": "Context"
+            }
+          },
+          "type": "object",
+          "required": [
+            "loc",
+            "msg",
+            "type"
+          ],
+          "title": "ValidationError"
+        }
+      }
+    }
+  }
+}

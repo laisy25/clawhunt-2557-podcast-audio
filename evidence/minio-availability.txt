@@ -1,0 +1,17 @@
+# 真实 MinIO 用例的可用性说明（本机）
+
+本单交付里 MinIO 用例已写好（tests/test_minio_integration.py），按 S3_ENDPOINT_URL 开关触发；
+本机为什么没跑成：
+
+1. 本机没有 Docker（docker CLI 不存在），docker-compose.yml 无法在本地起服务；
+2. 官方二进制下载不可用：https://dl.min.io/server/minio/release/windows-amd64/minio.exe 返回 410 Gone，
+   归档目录同样 410（2026-12-05 实测），scoop main bucket 也没有 minio manifest。
+
+因此默认套件里这 2 条用例是 skip，替代验证是：
+- tests/s3_stub.py：真实 HTTP 的 S3 协议桩，PUT 会校验 X-Amz-Algorithm / X-Amz-Date / X-Amz-Expires /
+  X-Amz-Signature 等参数，过期与缺签名都会 403（见 test_presigned_url_expires_after_ttl）；
+- evidence/http-smoke.txt：uvicorn 真实端口 + 预签名 PUT + complete + 去重 + psql 实况。
+
+客户侧有 Docker 时，按 README「快速开始」执行 docker compose up -d minio minio-init，
+再设 S3_ENDPOINT_URL/S3_BUCKET/S3_ACCESS_KEY_ID/S3_SECRET_ACCESS_KEY 跑同一条命令即可，
+代码与用例不需要改动。

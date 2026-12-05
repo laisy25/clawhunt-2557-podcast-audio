@@ -1,0 +1,75 @@
+# 3 分钟虚构测试音频（sine 440Hz / libmp3lame 128k）
+# 文件大小: 2881035 字节
+# sha256: d9a35623cfd5c7197d6b4002c9fedda45e5521fe49e85f068cae5c295b8e7737
+
+## ffprobe -print_format json -show_format -show_streams 原始输出
+
+{
+    "streams": [
+        {
+            "index": 0,
+            "codec_name": "mp3",
+            "codec_long_name": "MP3 (MPEG audio layer 3)",
+            "codec_type": "audio",
+            "codec_tag_string": "[0][0][0][0]",
+            "codec_tag": "0x0000",
+            "sample_fmt": "fltp",
+            "sample_rate": "44100",
+            "channels": 1,
+            "channel_layout": "mono",
+            "bits_per_sample": 0,
+            "initial_padding": 0,
+            "r_frame_rate": "0/0",
+            "avg_frame_rate": "0/0",
+            "time_base": "1/14112000",
+            "start_pts": 353600,
+            "start_time": "0.025057",
+            "duration_ts": 2540160000,
+            "duration": "180.000000",
+            "bit_rate": "128000",
+            "disposition": {
+                "default": 0,
+                "dub": 0,
+                "original": 0,
+                "comment": 0,
+                "lyrics": 0,
+                "karaoke": 0,
+                "forced": 0,
+                "hearing_impaired": 0,
+                "visual_impaired": 0,
+                "clean_effects": 0,
+                "attached_pic": 0,
+                "timed_thumbnails": 0,
+                "non_diegetic": 0,
+                "captions": 0,
+                "descriptions": 0,
+                "metadata": 0,
+                "dependent": 0,
+                "still_image": 0,
+                "multilayer": 0
+            }
+        }
+    ],
+    "format": {
+        "filename": "C:\\Users\\36315\\AppData\\Local\\Temp\\evidence-audio-n11o4ntm\\fictional-episode-3min.mp3",
+        "nb_streams": 1,
+        "nb_programs": 0,
+        "nb_stream_groups": 0,
+        "format_name": "mp3",
+        "format_long_name": "MP2/3 (MPEG audio layer 2/3)",
+        "start_time": "0.025057",
+        "duration": "180.000000",
+        "size": "2881035",
+        "bit_rate": "128046",
+        "probe_score": 51,
+        "tags": {
+            "encoder": "Lavf62.3.100"
+        }
+    }
+}
+
+## 对照
+
+- ffprobe 直读 format.duration = 180.000000
+- 服务入库 duration_sec 由同一二进制解析（tests/test_complete_probe.py::
+  test_three_minute_duration_matches_direct_ffprobe 断言误差 ≤ 1 秒，实测差 0.000 秒）

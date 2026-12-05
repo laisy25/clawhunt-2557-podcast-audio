@@ -1,0 +1,26 @@
+# 真实 HTTP 冒烟：uvicorn + PostgreSQL 16.9 + S3 协议桩 + 真实 ffprobe
+# 命令: python scripts/http_smoke.py --base http://127.0.0.1:8123
+
+# 目标服务 http://127.0.0.1:8123
+# healthz: {'status': 'ok'}
+# 样本: 321035 字节 sha256=a7f404721d23753b7c608d45edbf944a8862dea09f5892d029d72125533485bd
+# first upload_url asset_id=209a642c-d5f5-4b47-9dc9-4dfbce6eae9b expires_in=900
+# first presigned: http://127.0.0.1:9022/podcast-audio/podcast/audio/11111111-1111-4111-8111-111111111111/209a642c-d5f5-4b47-9dc9...
+# first PUT -> 200
+# first complete -> 200 ready
+# first 结果 status=ready duration_sec=20.0 bitrate_kbps=128 sample_rate=44100 deduplicated=True
+# second upload_url asset_id=51337e25-1463-4ca9-add2-12cdae7bcd45 expires_in=900
+# second presigned: http://127.0.0.1:9022/podcast-audio/podcast/audio/11111111-1111-4111-8111-111111111111/51337e25-1463-4ca9-add2...
+# second PUT -> 200
+# second complete -> 200 ready
+# second 结果 status=ready duration_sec=20.0 bitrate_kbps=128 sample_rate=44100 deduplicated=True
+
+# 汇总: {"ok": true, "asset_id": "54c86fb5-fe83-48a2-8bb7-03f3be63a994"}
+
+## 冒烟后数据库实况（psql）
+
+ audio_assets_rows | status | duration_sec |                              sha256                              
+-------------------+--------+--------------+------------------------------------------------------------------
+                 1 | ready  |       20.000 | a7f404721d23753b7c608d45edbf944a8862dea09f5892d029d72125533485bd
+(1 row)
+

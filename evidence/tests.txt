@@ -1,0 +1,39 @@
+$ python -m pytest
+
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
+Using --randomly-seed=2283407291
+rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2557
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+collected 93 items
+
+tests\test_minio_integration.py ss                                       [  2%]
+tests\test_migration.py .......                                          [  9%]
+tests\test_complete_probe.py ...............                             [ 25%]
+tests\test_pg_integration.py sss                                         [ 29%]
+tests\test_error_catalog.py .....                                        [ 34%]
+tests\test_probe_wrapper.py .......                                      [ 41%]
+tests\test_reaper.py ....                                                [ 46%]
+tests\test_secrets.py ............                                       [ 59%]
+tests\test_dedup.py .......                                              [ 66%]
+tests\test_upload_url_api.py ...............................             [100%]
+
+============================== warnings summary ===============================
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ===========================
+SKIPPED [1] tests\test_minio_integration.py:104: 未设置 S3_ENDPOINT_URL，跳过真实 MinIO 集成测试
+SKIPPED [1] tests\test_minio_integration.py:93: 未设置 S3_ENDPOINT_URL，跳过真实 MinIO 集成测试
+SKIPPED [1] tests\test_pg_integration.py:99: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+SKIPPED [1] tests\test_pg_integration.py:59: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+SKIPPED [1] tests\test_pg_integration.py:69: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+================= 88 passed, 5 skipped, 2 warnings in 18.91s ==================
