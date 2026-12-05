@@ -2,7 +2,7 @@ import re
 import subprocess
 from pathlib import Path
 
-RUN_ID = "47517115440"
+RUN_ID = "47518138948"
 SKIP_MARKERS = ("36;1m", "[0m", "  -e ", "  -p ", "  localstack", "  if docker", "  if curl", "POSTGRES_PASSWORD")
 
 proc = subprocess.run(
@@ -22,7 +22,7 @@ controls = re.compile(r"[\x00-\x08\x0b-\x1f]")
 prefix = re.compile(r"^\S+\t(.*?)\t\ufeff?(?:\x00)?\d{4}-\d\d-\d\dT[0-9:.]+Z ?(.*)$")
 
 keep_steps = {
-    "启动 PostgreSQL 16 与 S3 兼容存储（LocalStack S3）",
+    "启动 PostgreSQL 16 与对象存储（优先 MinIO，不可得则回退 LocalStack S3）",
     "建桶",
     "默认套件（不含 PG / S3 门控组）",
     "真实 PostgreSQL 16 + 真实 S3 兼容存储集成",
@@ -39,6 +39,10 @@ keywords = (
     "healthz",
     "汇总",
     "ERROR",
+    "尝试 MinIO",
+    "回退",
+    "对象存储实现",
+    "S3 实现",
 )
 
 
@@ -53,7 +57,7 @@ out = [
     "",
     "仓库: https://github.com/laisy25/clawhunt-2557-podcast-audio",
     f"运行: https://github.com/laisy25/clawhunt-2557-podcast-audio/actions/runs/{RUN_ID}",
-    "提交: 8577839 (main)   工作流: .github/workflows/tests.yml   结论: success",
+    "提交: ee1500e (main)   工作流: .github/workflows/tests.yml   结论: success",
     "",
     "说明：MinIO 官方镜像在 2026 已不再公开分发（docker.io/minio/minio 不存在、dl.min.io 返回 410），",
     "CI 用 LocalStack 的 S3 实现跑同一组 S3 兼容集成用例；客户内网有 MinIO 时只换 S3_ENDPOINT_URL。",

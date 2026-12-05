@@ -1,51 +1,57 @@
 # GitHub Actions 实跑记录（真实 PostgreSQL 16 + 真实 S3 兼容存储 + uvicorn 冒烟）
 
 仓库: https://github.com/laisy25/clawhunt-2557-podcast-audio
-运行: https://github.com/laisy25/clawhunt-2557-podcast-audio/actions/runs/47517115440
-提交: 8577839 (main)   工作流: .github/workflows/tests.yml   结论: success
+运行: https://github.com/laisy25/clawhunt-2557-podcast-audio/actions/runs/47518138948
+提交: ee1500e (main)   工作流: .github/workflows/tests.yml   结论: success
 
 说明：MinIO 官方镜像在 2026 已不再公开分发（docker.io/minio/minio 不存在、dl.min.io 返回 410），
 CI 用 LocalStack 的 S3 实现跑同一组 S3 兼容集成用例；客户内网有 MinIO 时只换 S3_ENDPOINT_URL。
 
 
-## 启动 PostgreSQL 16 与 S3 兼容存储（LocalStack S3）
+## 启动 PostgreSQL 16 与对象存储（优先 MinIO，不可得则回退 LocalStack S3）
 Unable to find image 'postgres:16' locally
 16: Pulling from library/postgres
 Status: Downloaded newer image for postgres:16
+pg ready
+尝试 MinIO 镜像: quay.io/minio/minio:RELEASE.2024-09-13T20-26-02Z
+尝试 MinIO 镜像: quay.io/minio/minio:latest
+尝试 MinIO 镜像: ghcr.io/minio/minio:latest
+尝试 MinIO 镜像: docker.io/minio/minio:latest
+MinIO 镜像不可得（官方已停止公开分发），回退 LocalStack S3
 Unable to find image 'localstack/localstack:3' locally
 3: Pulling from localstack/localstack
 4f4fb700ef54: Already exists
 Status: Downloaded newer image for localstack/localstack:3
-pg ready
-s3 ready
 s3 localstack/localstack:3 Up 4 seconds (health: starting)
-pg postgres:16 Up 23 seconds
-2026-12-05T11:58:18.352  WARN --- [  MainThread] localstack.deprecations    : DEFAULT_REGION is deprecated (since 0.12.7) and will be removed in upcoming releases of LocalStack! LocalStack now has full multi-region support. This option has no effect. Please remove it from your configuration.
+pg postgres:16 Up 27 seconds
 
 ## 建桶
-##[group]Run python scripts/ensure_bucket.py podcast-audio
+##[group]Run echo "对象存储实现: ${S3_IMPL}  端点: ${S3_ENDPOINT_URL}"
+S3_IMPL: localstack
+对象存储实现: localstack  端点: http://127.0.0.1:4566
 bucket 已创建: podcast-audio
 
 ## 默认套件（不含 PG / S3 门控组）
-======================== 88 passed, 2 warnings in 5.94s ========================
+======================== 90 passed, 2 warnings in 6.24s ========================
 
 ## 真实 PostgreSQL 16 + 真实 S3 兼容存储集成
+S3 实现: localstack @ http://127.0.0.1:4566
 tests/test_pg_integration.py::test_migration_creates_table_and_indexes_on_postgres PASSED [ 20%]
 tests/test_pg_integration.py::test_unique_index_is_partial_on_ready PASSED [ 40%]
 tests/test_pg_integration.py::test_full_upload_flow_on_postgres PASSED   [ 60%]
 tests/test_minio_integration.py::test_presigned_put_and_complete_against_s3_endpoint PASSED [ 80%]
 tests/test_minio_integration.py::test_s3_endpoint_dedup_single_row PASSED [100%]
-======================== 5 passed, 2 warnings in 2.00s =========================
+======================== 5 passed, 2 warnings in 2.03s =========================
 
 ## 冒烟（uvicorn 真实端口 + 预签名 PUT + 去重）
 # healthz: {'status': 'ok'}
 # first 结果 status=ready duration_sec=20.0 bitrate_kbps=128 sample_rate=44100 deduplicated=False
 # second complete -> 200 ready
 # second 结果 status=ready duration_sec=20.0 bitrate_kbps=128 sample_rate=44100 deduplicated=True
-# 汇总: {"ok": true, "asset_id": "ec28698f-8a46-44f1-8f88-7a46c2744930"}
+# 汇总: {"ok": true, "asset_id": "ff55ceff-d124-4cc1-a4ac-31c80ac65abd"}
 
 ## 步骤清单
-- 启动 PostgreSQL 16 与 S3 兼容存储（LocalStack S3）
+- 启动 PostgreSQL 16 与对象存储（优先 MinIO，不可得则回退 LocalStack S3）
 - 建桶
 - 默认套件（不含 PG / S3 门控组）
 - 真实 PostgreSQL 16 + 真实 S3 兼容存储集成

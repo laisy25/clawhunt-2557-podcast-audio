@@ -4,7 +4,7 @@
 `complete` 时校验、去重，并用 `ffprobe` 读出时长、码率、采样率。
 
 - 仓库：https://github.com/laisy25/clawhunt-2557-podcast-audio（CI 全绿：
-  https://github.com/laisy25/clawhunt-2557-podcast-audio/actions/runs/47517115440）
+  https://github.com/laisy25/clawhunt-2557-podcast-audio/actions/runs/47518138948）
 - 技术栈：Python 3.11+ / FastAPI / SQLAlchemy 2 / Alembic / PostgreSQL 16 / S3 兼容对象存储（MinIO）
 - 不引入任何境外存储或转码 SDK；`ffprobe` 只作为本地可执行文件调用
 - 客户名称、真实企业信息、真实音频一律不出现，测试数据全部为程序生成的正弦波与虚构文件名
@@ -44,9 +44,10 @@ docker compose up -d api
 curl -s localhost:8000/healthz
 ```
 
-> MinIO 官方镜像在 2026 已不再公开分发（`docker.io/minio/minio` 不存在、
-> `dl.min.io` 返回 410）。客户内网镜像仓库若有 MinIO，用 `MINIO_IMAGE=...` 指过去即可；
-> 也可换任意 S3 兼容服务，只要 `S3_ENDPOINT_URL` 指对。CI 即用 LocalStack S3 验证。
+> MinIO 官方镜像在 2026 已不再公开分发（`docker.io/minio/minio` 不存在、`dl.min.io` 返回 410）。
+> CI 依次尝试 `quay.io` / `ghcr.io` / `docker.io` 的 4 个 MinIO 镜像源均不可得，
+> 随即回退 LocalStack S3 并跑完同一组集成用例（日志见 `evidence/ci-run.txt`）。
+> 客户内网镜像仓库若有 MinIO，用 `MINIO_IMAGE=...` 指过去即可；也可换任意 S3 兼容服务。
 
 API 起来之后，整套冒烟流程（服务地址按需改）：
 
@@ -206,7 +207,7 @@ python -m pytest tests/test_minio_integration.py
 | `evidence/ffprobe-sample.txt` | 3 分钟样本的 ffprobe 原始输出与摘要 | 180.000 秒 / 128kbps / 44100Hz |
 | `evidence/grep-secrets.txt` | 验收 4 的源码体检 + 空环境启动失败 | 0 命中 |
 | `evidence/minio-availability.txt` | 为什么本机没跑 MinIO（无 Docker、官方二进制 410） | 已记录 |
-| `evidence/ci-run.txt` | GitHub Actions：真实 PostgreSQL 16 + LocalStack S3 + uvicorn 冒烟 | 全绿，集成 5 passed |
+| `evidence/ci-run.txt` | GitHub Actions：真实 PostgreSQL 16 + S3 兼容存储 + uvicorn 冒烟；含 4 个 MinIO 镜像源的尝试与回退记录 | 全绿，集成 5 passed |
 
 > 本机没有 Docker，本地跑时 `tests/test_minio_integration.py` 以 `S3_ENDPOINT_URL` 为开关
 > 跳过（5 个 skip 里有 2 个来自它）；CI 上用 LocalStack 的 S3 实现真跑了同一组用例，
