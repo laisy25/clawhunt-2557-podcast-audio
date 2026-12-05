@@ -1,11 +1,17 @@
-"""真实 MinIO（S3 兼容）集成测试。
+"""真实 S3 兼容存储集成测试（MinIO / LocalStack 通用入口）。
 
-前置：按 README 的 docker-compose 起 MinIO，然后：
-    export S3_ENDPOINT_URL=http://127.0.0.1:9000
+同一份用例既跑客户侧的 MinIO，也跑 CI 里的 LocalStack S3：区别只在环境变量。
+
+    export S3_ENDPOINT_URL=http://127.0.0.1:9000   # MinIO
     export S3_BUCKET=podcast-audio
     export S3_ACCESS_KEY_ID=...   export S3_SECRET_ACCESS_KEY=...
-    pytest tests/test_minio_integration.py
-未设置 S3_ENDPOINT_URL 时整组跳过（本地没有 Docker 也能交付完整套件）。
+    python -m pytest tests/test_minio_integration.py
+
+未设置 S3_ENDPOINT_URL 时整组跳过（本地无 Docker 也能交付完整套件）。
+
+说明：MinIO 官方镜像在 2026 已不再公开分发（docker.io/minio/minio 不存在、
+dl.min.io 返回 410），CI 因此用 LocalStack 的 S3 实现跑同一组用例；
+客户内网若有 MinIO 镜像仓库，把 S3_ENDPOINT_URL 指过去即可，代码与用例不变。
 """
 
 from __future__ import annotations
@@ -13,7 +19,6 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-import tempfile
 from pathlib import Path
 
 import pytest
@@ -26,20 +31,19 @@ from app.storage import S3Storage
 from tests.conftest import TENANT_HEADERS
 from tests.helpers import direct_ffprobe_duration, upload_and_complete
 
-ROOT = Path(__file__).resolve().parents[1]
 ENDPOINT = os.environ.get("S3_ENDPOINT_URL", "").strip()
 
 pytestmark = pytest.mark.skipif(
-    not ENDPOINT, reason="未设置 S3_ENDPOINT_URL，跳过真实 MinIO 集成测试"
+    not ENDPOINT, reason="未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试"
 )
 
 FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 
 @pytest.fixture(scope="module")
-def minio_settings(tmp_path_factory) -> Settings:
-    work_dir = tmp_path_factory.mktemp("minio-probe")
-    db_path = tmp_path_factory.mktemp("minio-db") / "minio.db"
+def s3_settings(tmp_path_factory) -> Settings:
+    work_dir = tmp_path_factory.mktemp("s3-probe")
+    db_path = tmp_path_factory.mktemp("s3-db") / "s3.db"
     return Settings(
         database_url=f"sqlite+pysqlite:///{db_path.as_posix()}",
         s3_endpoint_url=ENDPOINT,
@@ -52,21 +56,19 @@ def minio_settings(tmp_path_factory) -> Settings:
 
 
 @pytest.fixture(scope="module")
-def minio_client(minio_settings: Settings):
-    engine = make_engine(minio_settings.database_url)
+def s3_client(s3_settings: Settings):
+    engine = make_engine(s3_settings.database_url)
     create_all(engine)
     session_factory = make_session_factory(engine)
-    app = create_app(
-        minio_settings, session_factory=session_factory, storage=S3Storage(minio_settings)
-    )
+    app = create_app(s3_settings, session_factory=session_factory, storage=S3Storage(s3_settings))
     with TestClient(app) as client:
         yield client
     engine.dispose()
 
 
 @pytest.fixture(scope="module")
-def minio_audio(tmp_path_factory) -> Path:
-    path = tmp_path_factory.mktemp("minio-audio") / "minio-check.mp3"
+def s3_audio(tmp_path_factory) -> Path:
+    path = tmp_path_factory.mktemp("s3-audio") / "s3-endpoint-check.mp3"
     subprocess.run(
         [
             FFMPEG,
@@ -90,20 +92,20 @@ def minio_audio(tmp_path_factory) -> Path:
     return path
 
 
-def test_presigned_put_and_complete_against_minio(minio_client, minio_audio):
-    info, complete = upload_and_complete(minio_client, minio_audio)
+def test_presigned_put_and_complete_against_s3_endpoint(s3_client, s3_audio):
+    info, complete = upload_and_complete(s3_client, s3_audio)
     assert complete.status_code == 202, complete.text
-    body = minio_client.get(
+    body = s3_client.get(
         f"/api/admin/podcast/audio-assets/{info['asset_id']}", headers=TENANT_HEADERS
     ).json()
     assert body["status"] == "ready", body
-    assert abs(float(body["duration_sec"]) - direct_ffprobe_duration(minio_audio)) <= 1.0
+    assert abs(float(body["duration_sec"]) - direct_ffprobe_duration(s3_audio)) <= 1.0
     assert body["sample_rate"] == 44100
 
 
-def test_minio_dedup_single_row(minio_client, minio_audio):
-    first_info, _ = upload_and_complete(minio_client, minio_audio)
-    _, second = upload_and_complete(minio_client, minio_audio)
+def test_s3_endpoint_dedup_single_row(s3_client, s3_audio):
+    first_info, _ = upload_and_complete(s3_client, s3_audio)
+    _, second = upload_and_complete(s3_client, s3_audio)
     assert second.status_code == 200
     assert second.json()["id"] == first_info["asset_id"]
     assert second.json()["deduplicated"] is True

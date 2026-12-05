@@ -8,7 +8,7 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
 
@@ -18,30 +18,30 @@ jobs:
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - name: 启动 PostgreSQL 16 与 MinIO（真实 S3 兼容存储）
+      - name: 启动 PostgreSQL 16 与 S3 兼容存储（LocalStack S3）
         run: |
           set -euo pipefail
           docker run -d --name pg \
             -e POSTGRES_PASSWORD=postgres \
             -e POSTGRES_DB=audio_test \
             -p 5432:5432 postgres:16
-          docker run -d --name minio \
-            -e MINIO_ROOT_USER=minioadmin \
-            -e MINIO_ROOT_PASSWORD=minioadmin \
-            -p 9000:9000 \
-            minio/minio:RELEASE.2024-09-13T20-26-02Z server /data
+          docker run -d --name s3 \
+            -e SERVICES=s3 \
+            -e DEFAULT_REGION=us-east-1 \
+            -p 4566:4566 \
+            localstack/localstack:3
           echo "等待 PostgreSQL..."
           for i in $(seq 1 60); do
             if docker exec pg pg_isready -U postgres >/dev/null 2>&1; then echo "pg ready"; break; fi
             sleep 1
           done
-          echo "等待 MinIO..."
-          for i in $(seq 1 60); do
-            if curl -sf http://127.0.0.1:9000/minio/health/live >/dev/null; then echo "minio ready"; break; fi
+          echo "等待 S3 端点..."
+          for i in $(seq 1 90); do
+            if curl -sf http://127.0.0.1:4566/_localstack/health >/dev/null; then echo "s3 ready"; break; fi
             sleep 1
           done
-          echo "容器状态:"
           docker ps --format '{{.Names}} {{.Image}} {{.Status}}'
+          docker logs --tail 5 s3
 
       - name: 安装 ffmpeg 与 Python 依赖
         run: |
@@ -52,24 +52,24 @@ jobs:
 
       - name: 建桶
         env:
-          S3_ENDPOINT_URL: http://127.0.0.1:9000
-          S3_ACCESS_KEY_ID: minioadmin
-          S3_SECRET_ACCESS_KEY: minioadmin
+          S3_ENDPOINT_URL: http://127.0.0.1:4566
+          S3_ACCESS_KEY_ID: test
+          S3_SECRET_ACCESS_KEY: test
         run: python scripts/ensure_bucket.py podcast-audio
 
-      - name: 默认套件（不含 PG / MinIO 门控组）
+      - name: 默认套件（不含 PG / S3 门控组）
         run: >
           python -m pytest tests
           --ignore=tests/test_pg_integration.py
           --ignore=tests/test_minio_integration.py
 
-      - name: 真实 PostgreSQL 16 + 真实 MinIO 集成
+      - name: 真实 PostgreSQL 16 + 真实 S3 兼容存储集成
         env:
           CLAWHUNT_PG_DSN: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/audio_test
-          S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_ENDPOINT_URL: http://127.0.0.1:4566
           S3_BUCKET: podcast-audio
-          S3_ACCESS_KEY_ID: minioadmin
-          S3_SECRET_ACCESS_KEY: minioadmin
+          S3_ACCESS_KEY_ID: test
+          S3_SECRET_ACCESS_KEY: test
         run: |
           set -euo pipefail
           python -m pytest tests/test_pg_integration.py tests/test_minio_integration.py -v
@@ -77,10 +77,10 @@ jobs:
       - name: 冒烟（uvicorn 真实端口 + 预签名 PUT + 去重）
         env:
           SMOKE_DATABASE_URL: postgresql+psycopg://postgres:postgres@127.0.0.1:5432/audio_test
-          S3_ENDPOINT_URL: http://127.0.0.1:9000
+          S3_ENDPOINT_URL: http://127.0.0.1:4566
           S3_BUCKET: podcast-audio
-          S3_ACCESS_KEY_ID: minioadmin
-          S3_SECRET_ACCESS_KEY: minioadmin
+          S3_ACCESS_KEY_ID: test
+          S3_SECRET_ACCESS_KEY: test
           SMOKE_PORT: "8123"
         run: |
           set -euo pipefail
@@ -91,3 +91,11 @@ jobs:
             sleep 1
           done
           python scripts/http_smoke.py --base http://127.0.0.1:8123
+
+      - name: 收集容器日志
+        if: always()
+        run: |
+          docker logs pg > /tmp/pg.log 2>&1 || true
+          docker logs s3 > /tmp/s3.log 2>&1 || true
+          tail -50 /tmp/pg.log || true
+          tail -50 /tmp/s3.log || true
