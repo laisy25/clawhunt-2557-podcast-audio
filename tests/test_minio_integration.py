@@ -104,8 +104,13 @@ def test_presigned_put_and_complete_against_s3_endpoint(s3_client, s3_audio):
 
 
 def test_s3_endpoint_dedup_single_row(s3_client, s3_audio):
-    first_info, _ = upload_and_complete(s3_client, s3_audio)
-    _, second = upload_and_complete(s3_client, s3_audio)
+    # 第一次可能本身就去重命中（同模块前一条用例已传过同一文件），
+    # 因此以 complete 返回的资产 ID 为准，不依赖 upload-url 生成的新 ID。
+    first = upload_and_complete(s3_client, s3_audio)[1]
+    assert first.status_code in {200, 202}, first.text
+    survivor_id = first.json()["id"]
+
+    second = upload_and_complete(s3_client, s3_audio)[1]
     assert second.status_code == 200
-    assert second.json()["id"] == first_info["asset_id"]
+    assert second.json()["id"] == survivor_id
     assert second.json()["deduplicated"] is True
