@@ -168,6 +168,9 @@ upload-url → uploading ──complete(HEAD/大小/MIME 通过)──→ proces
 同一组织同一份文件只会有一条 `ready` 记录；并发下若两个请求同时写入，先到者成功，
 后者命中 `IntegrityError` 后回查已有资产并删除自己，返回同一个 ID。
 坏文件重复上传（`failed`）不受该索引约束，保留多条便于排查。
+后台任务的并发窗口（两条 complete 同时通过去重查询，先后置 ready）由
+`tests/test_probe_conflict.py` 覆盖：先到者 ready，后者命中唯一索引后降级为
+`failed` 并写 `duplicate_of:<id>`，同组织同文件仍只有一条可用记录。
 
 ## 测试
 
@@ -197,7 +200,7 @@ python -m pytest tests/test_minio_integration.py
 
 | 证据文件 | 内容 | 实跑结果 |
 | --- | --- | --- |
-| `evidence/tests.txt` | `python -m pytest` 全量输出 | 88 passed, 5 skipped |
+| `evidence/tests.txt` | `python -m pytest` 全量输出 | 90 passed, 5 skipped |
 | `evidence/pg-integration.txt` | 真实 PostgreSQL 16.9 上迁移 + 全流程 + 部分唯一索引 | 3 passed |
 | `evidence/http-smoke.txt` | uvicorn 真实端口 + 真实 ffprobe + 预签名 PUT + 去重，末尾附 psql 实况 | 通过，3 次上传后库里仍 1 行 |
 | `evidence/ffprobe-sample.txt` | 3 分钟样本的 ffprobe 原始输出与摘要 | 180.000 秒 / 128kbps / 44100Hz |

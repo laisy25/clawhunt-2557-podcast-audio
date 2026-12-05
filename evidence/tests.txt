@@ -2,23 +2,24 @@ $ python -m pytest
 
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=910014692
+Using --randomly-seed=2289386261
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2557
 configfile: pytest.ini
 testpaths: tests
 plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
-collected 93 items
+collected 95 items
 
-tests\test_upload_url_api.py ...............................             [ 33%]
-tests\test_probe_wrapper.py .......                                      [ 40%]
-tests\test_complete_probe.py ...............                             [ 56%]
-tests\test_pg_integration.py sss                                         [ 60%]
-tests\test_secrets.py ............                                       [ 73%]
-tests\test_error_catalog.py .....                                        [ 78%]
-tests\test_migration.py .......                                          [ 86%]
-tests\test_minio_integration.py ss                                       [ 88%]
-tests\test_reaper.py ....                                                [ 92%]
-tests\test_dedup.py .......                                              [100%]
+tests\test_pg_integration.py sss                                         [  3%]
+tests\test_migration.py .......                                          [ 10%]
+tests\test_complete_probe.py ...............                             [ 26%]
+tests\test_dedup.py .......                                              [ 33%]
+tests\test_reaper.py ....                                                [ 37%]
+tests\test_probe_conflict.py ..                                          [ 40%]
+tests\test_upload_url_api.py ...............................             [ 72%]
+tests\test_probe_wrapper.py .......                                      [ 80%]
+tests\test_minio_integration.py ss                                       [ 82%]
+tests\test_secrets.py ............                                       [ 94%]
+tests\test_error_catalog.py .....                                        [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
@@ -31,9 +32,9 @@ tests\test_dedup.py .......                                              [100%]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
+SKIPPED [1] tests\test_pg_integration.py:59: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
 SKIPPED [1] tests\test_pg_integration.py:69: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
 SKIPPED [1] tests\test_pg_integration.py:99: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
-SKIPPED [1] tests\test_pg_integration.py:59: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
-SKIPPED [1] tests\test_minio_integration.py:95: 未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试
 SKIPPED [1] tests\test_minio_integration.py:106: 未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试
-================= 88 passed, 5 skipped, 2 warnings in 19.51s ==================
+SKIPPED [1] tests\test_minio_integration.py:95: 未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试
+================= 90 passed, 5 skipped, 2 warnings in 19.84s ==================

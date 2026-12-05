@@ -14,6 +14,8 @@ import tempfile
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 
+from sqlalchemy.exc import IntegrityError
+
 from app.config import Settings
 from app.ffprobe import ProbeError, probe_file
 from app.models import STATUS_FAILED, STATUS_PROCESSING, STATUS_READY, AudioAsset
@@ -63,7 +65,35 @@ def probe_local_file(
         asset.status = STATUS_READY
         asset.failure_reason = None
         asset.updated_at = datetime.now(timezone.utc)
-        session.commit()
+        try:
+            session.commit()
+        except IntegrityError:
+            # 并发窗口：另一条 complete 已经把同 sha256 的资产写成 ready，
+            # 部分唯一索引会拒绝本次 ready。回查已有资产，把本条降级为 failed 并注明归属，
+            # 保证同组织同文件只有一条可用记录（sequential 场景由 api.complete 直接去重）。
+            session.rollback()
+            session.expire_all()
+            duplicate = (
+                session.query(AudioAsset)
+                .filter(
+                    AudioAsset.org_id == asset.org_id,
+                    AudioAsset.sha256 == asset.sha256,
+                    AudioAsset.id != asset.id,
+                    AudioAsset.status == STATUS_READY,
+                    AudioAsset.deleted_at.is_(None),
+                )
+                .first()
+            )
+            current = session.get(AudioAsset, asset_id)
+            if current is not None:
+                current.status = STATUS_FAILED
+                current.updated_at = datetime.now(timezone.utc)
+                if duplicate is not None:
+                    current.failure_reason = f"duplicate_of:{duplicate.id}"
+                else:  # pragma: no cover - 唯一索引冲突却查不到对手，保留可诊断信息
+                    current.failure_reason = "duplicate_sha256_conflict"
+                session.commit()
+            return current
         return asset
     finally:
         session.close()
