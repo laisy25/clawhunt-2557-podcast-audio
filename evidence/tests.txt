@@ -1,25 +1,31 @@
 $ python -m pytest
 
+C:\Users\36315\AppData\Local\Programs\Python\Python314\Lib\site-packages\pytest_asyncio\plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
 ============================= test session starts =============================
 platform win32 -- Python 3.14.0, pytest-9.2.0, pluggy-1.7.0
-Using --randomly-seed=2289386261
+Using --randomly-seed=2206133210
 rootdir: C:\Users\36315\Documents\deepseek-harness\default-workspace\deliveries\clawhunt-2557
 configfile: pytest.ini
 testpaths: tests
-plugins: anyio-4.15.1, hypothesis-6.170.28, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
-collected 95 items
+plugins: anyio-4.15.1, hypothesis-6.170.28, locust-2.48.0, asyncio-1.5.0, cov-7.1.0, randomly-5.1.0, rerunfailures-16.7, xdist-3.8.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 96 items
 
-tests\test_pg_integration.py sss                                         [  3%]
-tests\test_migration.py .......                                          [ 10%]
-tests\test_complete_probe.py ...............                             [ 26%]
-tests\test_dedup.py .......                                              [ 33%]
-tests\test_reaper.py ....                                                [ 37%]
+tests\test_upload_url_api.py ...............................             [ 32%]
+tests\test_reaper.py ....                                                [ 36%]
+tests\test_minio_integration.py ss                                       [ 38%]
 tests\test_probe_conflict.py ..                                          [ 40%]
-tests\test_upload_url_api.py ...............................             [ 72%]
-tests\test_probe_wrapper.py .......                                      [ 80%]
-tests\test_minio_integration.py ss                                       [ 82%]
-tests\test_secrets.py ............                                       [ 94%]
-tests\test_error_catalog.py .....                                        [100%]
+tests\test_dedup.py .......                                              [ 47%]
+tests\test_migration.py .......                                          [ 55%]
+tests\test_oracle_property.py .                                          [ 56%]
+tests\test_probe_wrapper.py .......                                      [ 63%]
+tests\test_secrets.py ............                                       [ 76%]
+tests\test_error_catalog.py .....                                        [ 81%]
+tests\test_pg_integration.py sss                                         [ 84%]
+tests\test_complete_probe.py ...............                             [100%]
 
 ============================== warnings summary ===============================
 ..\..\..\..\..\AppData\Local\Programs\Python\Python314\Lib\site-packages\fastapi\testclient.py:1
@@ -32,9 +38,9 @@ tests\test_error_catalog.py .....                                        [100%]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
 =========================== short test summary info ===========================
-SKIPPED [1] tests\test_pg_integration.py:59: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
-SKIPPED [1] tests\test_pg_integration.py:69: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
-SKIPPED [1] tests\test_pg_integration.py:99: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
 SKIPPED [1] tests\test_minio_integration.py:106: 未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试
 SKIPPED [1] tests\test_minio_integration.py:95: 未设置 S3_ENDPOINT_URL，跳过真实 S3 兼容存储集成测试
-================= 90 passed, 5 skipped, 2 warnings in 19.84s ==================
+SKIPPED [1] tests\test_pg_integration.py:69: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+SKIPPED [1] tests\test_pg_integration.py:59: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+SKIPPED [1] tests\test_pg_integration.py:99: 未设置 CLAWHUNT_PG_DSN，跳过真实 PostgreSQL 集成测试
+================= 91 passed, 5 skipped, 2 warnings in 31.09s ==================
